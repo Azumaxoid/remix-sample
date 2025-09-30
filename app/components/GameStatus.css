@@ -1,0 +1,38 @@
+.game-status {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin: 2rem 0;
+  padding: 1rem;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.game-status.current {
+  background-color: #e3f2fd;
+  color: #1976d2;
+}
+
+.game-status.winner {
+  background-color: #c8e6c9;
+  color: #388e3c;
+}
+
+.game-status.draw {
+  background-color: #fff9c4;
+  color: #f57f17;
+}
+
+.game-status .player {
+  font-size: 2rem;
+  color: #d32f2f;
+}
+
+@media (max-width: 640px) {
+  .game-status {
+    font-size: 1.2rem;
+  }
+
+  .game-status .player {
+    font-size: 1.5rem;
+  }
+}

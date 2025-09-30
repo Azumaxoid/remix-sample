@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { Form, Link, useFetcher } from 'react-router';
 import type { Route } from "./+types/home";
 import type { GameState } from '~/types/game';
 import {
@@ -9,6 +10,7 @@ import {
 } from '~/utils/gameLogic';
 import GameBoard from '~/components/GameBoard';
 import GameStatus from '~/components/GameStatus';
+import { saveGame } from '~/db/db.server';
 import stylesheet from '~/styles/game.css?url';
 
 // クライアントサイドでのみNew Relicを使用
@@ -50,6 +52,27 @@ export async function loader({ request }: Route.LoaderArgs) {
   };
 }
 
+// ゲーム結果を保存するaction
+export async function action({ request }: Route.ActionArgs) {
+
+  const formData = await request.formData();
+  const winner = formData.get('winner') as 'X' | 'O' | null;
+  const isDraw = formData.get('isDraw') === 'true';
+  const moves = parseInt(formData.get('moves') as string);
+  const duration = parseInt(formData.get('duration') as string);
+  const playerName = formData.get('playerName') as string || 'Anonymous';
+
+  const game = saveGame({
+    winner,
+    isDraw,
+    moves,
+    duration,
+    playerName,
+  });
+
+  return Response.json({ success: true, game });
+}
+
 const STORAGE_KEY = 'tic-tac-toe-game-state';
 
 function createInitialGameState(): GameState {
@@ -63,6 +86,8 @@ function createInitialGameState(): GameState {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
+  const fetcher = useFetcher();
+
   const [gameState, setGameState] = useState<GameState>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -125,13 +150,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           logCustomEvent('GameDraw', {});
         }
 
-        // ゲーム結果をログに記録
-        console.log('Game finished:', {
-          winner,
-          isDraw,
-          moves: moveCount.current,
-          duration,
-        });
+        // ゲーム結果をデータベースに保存
+        const formData = new FormData();
+        formData.append('winner', winner || '');
+        formData.append('isDraw', String(isDraw));
+        formData.append('moves', String(moveCount.current));
+        formData.append('duration', String(duration));
+        formData.append('playerName', 'Anonymous');
+
+        fetcher.submit(formData, { method: 'POST' });
       }
     } catch (error) {
       logError(
@@ -150,7 +177,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="app">
-      <h1>Tic-Tac-Toe</h1>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+        <h1>Tic-Tac-Toe</h1>
+        <Link to="/games" style={{ textDecoration: 'none', color: '#646cff', fontWeight: '500' }}>
+          ゲーム履歴
+        </Link>
+      </div>
       <GameStatus
         currentPlayer={gameState.currentPlayer}
         winner={gameState.winner}

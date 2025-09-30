@@ -13,15 +13,29 @@ type Pages = {
   "/": {
     params: {};
   };
+  "/api/games": {
+    params: {};
+  };
+  "/games": {
+    params: {};
+  };
 };
 
 type RouteFiles = {
   "root.tsx": {
     id: "root";
-    page: "/";
+    page: "/" | "/api/games" | "/games";
   };
   "routes/home.tsx": {
     id: "routes/home";
     page: "/";
+  };
+  "routes/api.games.ts": {
+    id: "routes/api.games";
+    page: "/api/games";
+  };
+  "routes/games.tsx": {
+    id: "routes/games";
+    page: "/games";
   };
 };

@@ -1,3 +1,5 @@
+import 'newrelic';
+
 import type { RenderToPipeableStreamOptions } from "react-dom/server";
 import { renderToPipeableStream } from "react-dom/server";
 import { ServerRouter } from "react-router";

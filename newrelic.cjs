@@ -50,5 +50,10 @@ exports.config = {
     local_decorating: {
       enabled: true
     }
+  },
+  rules : {
+    name : [
+      { pattern: "^/", name: "/" }
+    ]
   }
 };
